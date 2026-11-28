@@ -4,6 +4,26 @@
 #include <SDL2/SDL.h>
 #include "chip8.hpp"
 
+constexpr int SCALE = 10;
+
+void draw_display(SDL_Renderer* renderer, const Chip8& machine) {
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);  
+
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+
+    for (int y = 0; y < DISPLAY_HEIGHT; y++) {
+        for (int x = 0; x < DISPLAY_WIDTH; x++) {
+            if (machine.display[y * DISPLAY_WIDTH + x]){
+                SDL_Rect rect{x*SCALE, y*SCALE, SCALE, SCALE};
+                SDL_RenderFillRect(renderer, &rect);
+            }
+        }
+    }
+
+    SDL_RenderPresent(renderer);
+}
+
 bool load_rom(Chip8& machine, const std::string& path) {
     // Binary mode: prevents Windows from translating line-ending bytes
     std::ifstream file(path, std::ios::binary);
@@ -48,7 +68,6 @@ int main(int, char*[]) {
         return 1;
     }  
 
-    constexpr int SCALE = 10;
     SDL_Window* window = SDL_CreateWindow("CHIP-8", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, DISPLAY_WIDTH*SCALE, DISPLAY_HEIGHT*SCALE, 0);     
     if (window == nullptr) {
         std::cerr << "Could not create window: " << SDL_GetError() << std::endl;
@@ -56,8 +75,15 @@ int main(int, char*[]) {
         return 1;
     }
 
-    bool running{true};
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    if (renderer == nullptr) {
+        std::cerr << "Could not create renderer: " << SDL_GetError() << std::endl;
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
 
+    bool running{true};
     while (running) {
         SDL_Event event;
         while (SDL_PollEvent(&event)){
@@ -65,8 +91,10 @@ int main(int, char*[]) {
                 running = false;
             }
         }
+        draw_display(renderer, machine);
         SDL_Delay(16);
     }
+    SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
 
