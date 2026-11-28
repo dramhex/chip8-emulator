@@ -5,13 +5,13 @@
 #include <SDL2/SDL.h>
 #include "chip8.hpp"
 
-int main(int argc, char* argv[]) {
+int main(int, char*[]) {
     Chip8 machine;
     
     const std::string rom_path = "roms/2-ibm-logo.ch8";
 
-    std::cout << "PC : 0x" << std::hex << machine.pc << std::dec << std::endl;
-    std::cout << "Size : " << sizeof(Chip8) << std::endl;
+    std::cout << "PC: 0x" << std::hex << machine.pc << std::dec << std::endl;
+    std::cout << "Size: " << sizeof(Chip8) << std::endl;
 
     // Binary mode: prevents Windows from translating line-ending bytes
     std::ifstream file(rom_path, std::ios::binary);
@@ -52,7 +52,7 @@ int main(int argc, char* argv[]) {
     }
 
     if(SDL_Init(SDL_INIT_VIDEO) != 0){
-        std::cerr << "Could not initialize video system" << SDL_GetError() << std::endl;
+        std::cerr << "Could not initialize video system: " << SDL_GetError() << std::endl;
         return 1;
     }  
 
@@ -63,7 +63,18 @@ int main(int argc, char* argv[]) {
         SDL_Quit();
         return 1;
     }
-    SDL_Delay(3000);
+
+    bool running{true};
+
+    while (running) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)){
+            if (event.type == SDL_QUIT) {
+                running = false;
+            }
+        }
+        SDL_Delay(16);
+    }
     SDL_DestroyWindow(window);
     SDL_Quit();
 
