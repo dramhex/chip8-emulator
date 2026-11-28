@@ -1,6 +1,5 @@
 #include <string>
 #include <iostream>
-#include <iomanip>
 #include <fstream>
 #include "chip8.hpp"
 
@@ -8,9 +7,6 @@ int main() {
     Chip8 machine;
     
     const std::string rom_path = "roms/2-ibm-logo.ch8";
-
-    std::cout << "PC : 0x" << std::hex << machine.pc << std::dec << std::endl;
-    std::cout << "Size : " << sizeof(Chip8) << std::endl;
 
     // Binary mode: prevents Windows from translating line-ending bytes
     std::ifstream file(rom_path, std::ios::binary);
@@ -37,18 +33,6 @@ int main() {
         address++;
     }
     std::cout << "Loaded " << address - START_ADDRESS << " bytes" << std::endl;
-
-    // Cast to int: uint8_t is an unsigned char and would print as a character
-    std::cout << std::hex << static_cast<int>(machine.memory[START_ADDRESS]) << " " << static_cast<int>(machine.memory[START_ADDRESS+1]) << std::dec << std::endl;
-
-    const uint16_t rom_end{address};
-    while(machine.pc < rom_end) {
-        uint16_t high{machine.memory[machine.pc]};
-        uint16_t low{machine.memory[machine.pc + 1]};
-        uint16_t opcode{static_cast<uint16_t>((high << 8) | low)};
-        std::cout << std::hex << std::uppercase << std::setfill('0') << std::setw(4) << machine.pc << " : " << std::setw(4) << opcode << std::dec << std::endl;
-        machine.pc += 2;
-    }
 
     return 0;
 }
