@@ -2,9 +2,10 @@
 #include <iostream>
 #include <iomanip>
 #include <fstream>
+#include <SDL2/SDL.h>
 #include "chip8.hpp"
 
-int main() {
+int main(int argc, char* argv[]) {
     Chip8 machine;
     
     const std::string rom_path = "roms/2-ibm-logo.ch8";
@@ -49,6 +50,22 @@ int main() {
         std::cout << std::hex << std::uppercase << std::setfill('0') << std::setw(4) << machine.pc << " : " << std::setw(4) << opcode << std::dec << std::endl;
         machine.pc += 2;
     }
+
+    if(SDL_Init(SDL_INIT_VIDEO) != 0){
+        std::cerr << "Could not initialize video system" << SDL_GetError() << std::endl;
+        return 1;
+    }  
+
+    constexpr int SCALE = 10;
+    SDL_Window* window = SDL_CreateWindow("CHIP-8", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 64*SCALE, 32*SCALE, 0);     
+    if (window == nullptr) {
+        std::cerr << "Could not create window: " << SDL_GetError() << std::endl;
+        SDL_Quit();
+        return 1;
+    }
+    SDL_Delay(3000);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
 
     return 0;
 }
