@@ -21,7 +21,7 @@ void step(Chip8 &machine) {
     uint8_t  nn     =  opcode & 0x00FF;          // last 2 boxes: a value
     uint16_t nnn    =  opcode & 0x0FFF;          // last 3 boxes: an address
 
-    //3. EXECUTE
+    //EXECUTE
     switch (family) {
     case 0x0:
         if (opcode == 0x00E0) {
@@ -29,9 +29,21 @@ void step(Chip8 &machine) {
         } else {
             std::cerr << std::uppercase << "Unknown opcode: " << std::hex << opcode << std::dec << std::endl;
         }
-    break;
-    case 0x1:
-        machine.pc = nnn;
+        break;
+    case 0xD: {
+        for (int row = 0; row < n; row++){
+            uint8_t sprite_byte = machine.memory[machine.I + row];
+
+            for (int col = 0; col < 8; col++) {
+                if (sprite_byte & (0x80 >> col)) {
+                    machine.display[(machine.V[y] + row) * DISPLAY_WIDTH + (machine.V[x] + col)] = true;
+                }
+            }
+        }
+        break;
+    }   
+    case 0x1:                // 1NNN: put NNN in PC
+        machine.pc = nnn;    // =  : REPLACES the value
         break;
     case 0x6:                // 6XNN: put NN in VX
         machine.V[x] = nn;   // =  : REPLACES the value
