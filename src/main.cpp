@@ -6,6 +6,48 @@
 
 constexpr int SCALE = 10;
 
+void step(Chip8 &machine) {
+    //FETCH
+    uint8_t high{machine.memory[machine.pc]};
+    uint8_t low{machine.memory[machine.pc + 1]};
+    uint16_t opcode{static_cast<uint16_t>((high << 8) | low)};
+    machine.pc += 2;
+
+    //DECODE
+    uint8_t  family = (opcode & 0xF000) >> 12;   // 1st box: which instruction
+    uint8_t  x      = (opcode & 0x0F00) >> 8;    // 2nd box: a register number
+    uint8_t  y      = (opcode & 0x00F0) >> 4;    // 3rd box: another register number
+    uint8_t  n      =  opcode & 0x000F;          // 4th box: a small number
+    uint8_t  nn     =  opcode & 0x00FF;          // last 2 boxes: a value
+    uint16_t nnn    =  opcode & 0x0FFF;          // last 3 boxes: an address
+
+    //3. EXECUTE
+    switch (family) {
+    case 0x0:
+        if (opcode == 0x00E0) {
+            machine.display.fill(false);
+        } else {
+            std::cerr << std::uppercase << "Unknown opcode: " << std::hex << opcode << std::dec << std::endl;
+        }
+    break;
+    case 0x1:
+        machine.pc = nnn;
+        break;
+    case 0x6:                // 6XNN: put NN in VX
+        machine.V[x] = nn;   // =  : REPLACES the value
+        break;
+    case 0x7:                // 7XNN: add NN to VX
+        machine.V[x] += nn;  // += : ADDS to the value
+        break;
+    case 0xA:                // 6ANN: put NNN in IX
+        machine.I = nnn;     // =  : REPLACES the value
+        break;
+    default:
+        std::cerr << std::uppercase << "Unknown opcode: " << std::hex << opcode << std::dec << std::endl;
+        break;
+    }
+}
+
 void draw_display(SDL_Renderer* renderer, const Chip8& machine) {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);  
@@ -91,6 +133,7 @@ int main(int, char*[]) {
                 running = false;
             }
         }
+        step(machine);
         draw_display(renderer, machine);
         SDL_Delay(16);
     }
