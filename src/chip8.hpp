@@ -4,6 +4,8 @@
 
 constexpr uint16_t START_ADDRESS = 0x200;
 constexpr uint16_t MEMORY_SIZE = 4096;
+constexpr int DISPLAY_WIDTH = 64;
+constexpr int DISPLAY_HEIGHT = 32;
 
 struct Chip8 {
     std::array<uint8_t, MEMORY_SIZE> memory{};
@@ -14,6 +16,6 @@ struct Chip8 {
     uint8_t sp{};
     uint8_t delay_timer{};
     uint8_t sound_timer{};
-    std::array<bool, 64*32> display{};
+    std::array<bool, DISPLAY_WIDTH*DISPLAY_HEIGHT> display{};
     std::array<bool, 16> keypad{};
 };

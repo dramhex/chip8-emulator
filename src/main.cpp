@@ -57,7 +57,7 @@ int main(int, char*[]) {
     }  
 
     constexpr int SCALE = 10;
-    SDL_Window* window = SDL_CreateWindow("CHIP-8", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 64*SCALE, 32*SCALE, 0);     
+    SDL_Window* window = SDL_CreateWindow("CHIP-8", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, DISPLAY_WIDTH*SCALE, DISPLAY_HEIGHT*SCALE, 0);     
     if (window == nullptr) {
         std::cerr << "Could not create window: " << SDL_GetError() << std::endl;
         SDL_Quit();
